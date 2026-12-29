@@ -8,7 +8,7 @@ srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,director
 U=f'http://127.0.0.1:{srv.server_port}/index.html';D=U+'?demo'
 logs=[];errs=[]
 with sync_playwright() as pw:
-    b=pw.chromium.launch();c=b.new_context(viewport={'width':380,'height':760},reduced_motion='reduce')
+    b=pw.chromium.launch();c=b.new_context(viewport={'width':380,'height':760},reduced_motion='reduce',bypass_csp=True)
     c.route('**/fonts.g*/**',lambda r:r.abort())
     def tab(url=D):
         p=c.new_page();p.on('pageerror',lambda e:errs.append(str(e)));p.on('console',lambda m:errs.append(m.text) if 'Content Security Policy' in m.text else None);p.goto(url);return p
@@ -66,6 +66,9 @@ with sync_playwright() as pw:
     p4=tab();join(p4,'Dee');p4.wait_for_selector('text=full right now')
     click(p1,'Leave and forget me');p1.wait_for_selector('#joinchat:not([hidden])');click(p4,'Just chat');p4.wait_for_selector('#say:not([hidden])')
     for p in(p1,p2,p3,p4):grab(p)
+    # the page's own safety lock: a normal browser, one real game against the computer, demo chat, nothing blocked
+    k=b.new_context();q=k.new_page();q.on('pageerror',lambda e:errs.append(str(e)));q.on('console',lambda m:errs.append(m.text) if 'Content Security Policy' in m.text else None)
+    k.route('**/fonts.g*/**',lambda r:r.abort());q.goto(D);q.locator('.pit.can').first.click();q.click('#joinchat');q.get_by_role('textbox',name='Name').fill('Eve');click(q,'Just chat');q.wait_for_selector('text=here now');q.fill('#line','hi');q.click('#say button');q.wait_for_selector('#log .me');q.wait_for_timeout(500)
     b.close()
 assert not errs,errs
 json.dump(logs,open(root/'test/writes.json','w'));print('two-player run ok,',len(logs),'writes')
