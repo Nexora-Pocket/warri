@@ -1,0 +1,4 @@
+node_modules/
+test/writes.json
+test/*.png
+__pycache__/

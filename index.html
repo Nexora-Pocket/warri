@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Warri by Saltgrape</title>
+<meta name="description" content="Play warri, Antigua's seed-sowing board game, free online with people anywhere in the world.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<main class="scene">
+<svg class="sun" viewBox="-170 -310 340 320" aria-hidden="true"><path d="M0,0C-26,14-70,16-104,-8C-160,-48-176,-128-146,-196C-116,-262-52,-300 0,-300C52,-300 116,-262 146,-196C176,-128 160,-48 104,-8C70,16 26,14 0,0Z" fill="#e0602f" opacity=".92"/><path d="M0,0V-268M0,-92C-36,-118-84,-136-134,-134M0,-92C36,-118 84,-136 134,-134M0,-162C-30,-190-68,-212-106,-216M0,-162C30,-190 68,-212 106,-216" fill="none" stroke="#ffdca3" stroke-width="7" stroke-linecap="round"/></svg>
+<div class="water"><svg class="wave" viewBox="0 0 800 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0,16q50,-24 100,0t100,0t100,0t100,0t100,0t100,0t100,0t100,0V32H0Z" fill="#1f9c94"/></svg></div>
+<header><h1>Warri<small>by Saltgrape</small></h1><button id="new">New game</button></header>
+<div class="game">
+<div class="who" id="w1"><b></b><span class="bar"><i></i></span><strong></strong></div>
+<div class="board"><div class="store" id="s1" aria-hidden="true"><span class="n"></span><span class="well"></span></div><div><div class="row" id="top"></div><div class="row" id="bot"></div></div><div class="store" id="s0" aria-hidden="true"><span class="well"></span><span class="n"></span></div></div>
+<div class="who" id="w0"><b></b><span class="bar"><i></i></span><strong></strong></div>
+<div id="msg" role="status" aria-live="polite"></div>
+<div class="acts" id="local"><button id="undo">Undo</button><button id="hint">Hint</button><button class="snd">Sound on</button><button class="help">Rules</button></div>
+<div class="acts" id="live" hidden><button id="quit">Resign</button><button id="more" disabled>Play again</button><button class="snd">Sound on</button><button class="help">Rules</button></div>
+</div></main>
+<section class="rules" id="rules"><div><h2>How to play</h2><ul>
+<li><b>Sow</b>Tap a house on your side. Its seeds go one by one into the next houses, to the right along your side and then back along the other side.</li>
+<li><b>Capture twos and threes</b>If your last seed makes a house on the other side hold exactly 2 or 3, you take them. Houses just before it with 2 or 3 are taken too. They go in your store, at the right end of the board.</li>
+<li><b>Big houses</b>With 12 or more seeds you go all the way round, skipping the house you started from.</li>
+<li><b>Never starve them</b>If the other side is empty, you must play a move that gives them seeds, if you have one.</li>
+<li><b>No clean sweep</b>A move that would take every seed on the other side is allowed, but it captures nothing.</li>
+<li><b>Winning</b>First to 25 of the 48 seeds wins. 24 each is a draw. If play goes round in circles, each side keeps its own seeds.</li>
+</ul><p>Warri is the Caribbean name for oware, a game brought from West Africa. House rules differ from place to place. <a href="privacy.html">Privacy</a></p></div></section>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Who are you playing?</h2><button class="two" data-m="net">Someone online</button><button data-m="1">Computer, easy</button><button data-m="2">Computer, medium</button><button data-m="3">Computer, hard</button><button data-m="0">Two players, one screen</button><button class="no" data-m="x">Cancel</button></dialog>
+<dialog id="net" aria-labelledby="nt"><h2 id="nt"></h2><div id="nb"></div><p class="err" id="ne" role="alert"></p></dialog>
+<script type="module" src="js/app.js"></script></body></html>

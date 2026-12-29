@@ -1,0 +1,1 @@
+{"private":true,"type":"module","scripts":{"test":"node test/rules.test.mjs && python3 test/two_players.py && node test/writes.test.mjs"},"devDependencies":{"targaryen":"^3.1.0"}}
