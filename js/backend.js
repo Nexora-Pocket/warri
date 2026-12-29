@@ -1,6 +1,7 @@
 // The only file that talks to the database. Same small set of calls for Firebase and for the two-tab demo.
 import{firebaseConfig}from'./config.js';
 export const TS='__now__';
+export const isReady=()=>!!firebaseConfig||new URLSearchParams(location.search).has('demo');
 export async function connect(){
   if(new URLSearchParams(location.search).has('demo'))return demo();
   return firebaseConfig?firebase():null}
@@ -11,16 +12,15 @@ async function firebase(){
   const fix=v=>v===TS?D.serverTimestamp():v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,fix(x)])):v;
   let off=0;D.onValue(at('.info/serverTimeOffset'),s=>{off=s.val()||0});
   const whenUp=f=>D.onValue(at('.info/connected'),s=>{if(s.val())f()});
-  const google=()=>new U.GoogleAuthProvider();
   return{demo:false,
     onUser:cb=>U.onAuthStateChanged(auth,u=>cb(u&&{uid:u.uid})),
-    signIn:()=>U.signInWithPopup(auth,google()),
-    signOut:()=>U.signOut(auth),
-    // Google asks for a fresh sign-in before an account can be deleted
-    deleteUser:async()=>{await U.reauthenticateWithPopup(auth.currentUser,google());return()=>U.deleteUser(auth.currentUser)},
+    // no account: Firebase gives this browser a random ID, so the rules know whose seat is whose
+    signIn:async()=>(await U.signInAnonymously(auth)).user.uid,
+    forget:()=>U.deleteUser(auth.currentUser).catch(()=>U.signOut(auth)),
     now:()=>Date.now()+off,
     get:async p=>(await D.get(at(p))).val(),
     watch:(p,cb,bad)=>D.onValue(at(p),s=>cb(s.val()),bad),
+    last:(p,n,cb)=>D.onValue(D.query(at(p),D.limitToLast(n)),s=>cb(s.val()),()=>{}),
     update:u=>D.update(at('/'),fix(u)),
     tx:async(p,f)=>(await D.runTransaction(at(p),v=>fix(f(v)),{applyLocally:false})).committed,
     presence(p){const r=at(p),stop=whenUp(()=>{D.onDisconnect(r).set(D.serverTimestamp()).then(()=>D.set(r,true)).catch(()=>{})});return()=>{stop();D.onDisconnect(r).cancel().catch(()=>{})}},
@@ -40,10 +40,11 @@ function demo(){
     for(const[p,v]of Object.entries(f))put(t,p,v);localStorage.setItem(K,JSON.stringify(t));setTimeout(tell)};
   addEventListener('storage',e=>{if(e.key===K)tell()});
   const drops=new Set();addEventListener('pagehide',()=>drops.forEach(f=>f()));
-  const set=u=>{user=u;u?sessionStorage.setItem('warri-demo-user',JSON.stringify(u)):sessionStorage.removeItem('warri-demo-user');userCb(u)};
-  return{demo:true,onUser:cb=>{userCb=cb;setTimeout(()=>cb(user))},signIn:async()=>set({uid:'demo'+Math.random().toString(36).slice(2,8)}),signOut:async()=>set(null),deleteUser:async()=>async()=>set(null),
+  const set=u=>{user=u;u?sessionStorage.setItem('warri-demo-user',JSON.stringify(u)):sessionStorage.removeItem('warri-demo-user');userCb(u);return u?.uid};
+  return{demo:true,onUser:cb=>{userCb=cb;setTimeout(()=>cb(user))},signIn:async()=>set({uid:'demo'+Math.random().toString(36).slice(2,8)}),forget:async()=>set(null),
     now:()=>Date.now()+(+localStorage.getItem('warri-demo-skew')||0),get:async p=>walk(load(),p),
     watch(p,cb){const w={p,cb,j:undefined};seen.add(w);setTimeout(tell);return()=>seen.delete(w)},
+    last(p,n,cb){return this.watch(p,v=>cb(v&&Object.fromEntries(Object.entries(v).sort().slice(-n))))},
     update:async u=>write(u),
     tx:async(p,f)=>{const v=f(walk(load(),p));if(v===undefined)return false;write({[p]:v});return true},
     presence(p){write({[p]:true});const f=()=>write({[p]:Date.now()});drops.add(f);return()=>drops.delete(f)},

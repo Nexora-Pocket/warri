@@ -1,10 +1,11 @@
 # Warri by Saltgrape
 
-A free warri game for Antigua: play the computer, a friend on the same screen, or someone live online. Not for sale, no ads, no chat.
+A free warri game for Antigua: play the computer, a friend on the same screen, or someone live online. No sign-up, no ads, not for sale.
 
 - `js/engine.js`: the rules of play. Change local house rules here only
 - `js/app.js`: the board and local games. `js/cpu.js`: the computer player
-- `js/online.js`: sign-in, matching, invites and live games. Limits are at the top: 50 players, 5 minutes a move
+- `js/online.js`: names, matching, invites and live games. Limits are at the top: 50 people at a time, 5 minutes a move
+- `js/chat.js`: the open chat. Blocked words are in `js/config.js`
 - `js/backend.js`: Firebase, plus a demo that needs no account
 - `database.rules.json`: who may read and write what. The 50-player limit is enforced here too, so change both together
 - `vendor/`: Firebase JS SDK 13.5.1 by Google, Apache License 2.0
@@ -16,12 +17,19 @@ Run `python3 -m http.server` in this folder and open `http://localhost:8000/?dem
 ## Turning on online play
 
 1. In the [Firebase console](https://console.firebase.google.com), create a project on the free Spark plan. Analytics is not needed.
-2. Authentication: turn on Google sign-in.
+2. Authentication: turn on the **Anonymous** provider. Players never see it; it gives each browser a random ID.
 3. Realtime Database: create it in locked mode. In its Rules tab, paste `database.rules.json` and publish.
 4. Project settings: add a web app and copy its `firebaseConfig` values into `js/config.js`. It must include `databaseURL`.
-5. Authentication, Settings, Authorized domains: add `nexora-pocket.github.io`.
 
 Never put a service account key in this repository.
+
+## Looking after the chat
+
+In the Firebase console, under Realtime Database, Data:
+
+- Delete a message: remove it under `chat`
+- Ban someone: copy the `uid` from their message and add `banned/<uid>` = `true`. They can come back with a new ID by clearing their browser
+- Close the chat: add `settings/chatOff` = `true`. Games carry on
 
 ## Going public
 
