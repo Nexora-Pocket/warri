@@ -28,7 +28,8 @@ with sync_playwright() as pw:
         return k
     msg=lambda p:p.inner_text('#msg')
     # not set up yet: a clear message, and local play still works
-    n=tab(U);lobby(n);n.wait_for_selector('text=coming soon');n.screenshot(path=str(root/'test/soon.png'));click(n,'Close');n.locator('.pit.can').first.click();n.wait_for_timeout(1500);assert 'Your turn' in msg(n),msg(n);n.close()
+    c.route('**/js/config.js',lambda r:r.fulfill(content_type='text/javascript',body="export const firebaseConfig=null;export const blocked=['fuck'];"))
+    n=tab(U);lobby(n);n.wait_for_selector('text=coming soon');n.screenshot(path=str(root/'test/soon.png'));click(n,'Close');n.locator('.pit.can').first.click();n.wait_for_timeout(1500);assert 'Your turn' in msg(n),msg(n);n.close();c.unroute('**/js/config.js')
     p1=tab();join(p1,'Ann');p1.wait_for_selector('text=1 here now')
     p2=tab();join(p2,'Bob');p1.wait_for_selector('text=2 here now')
     say=lambda p,t:(p.fill('#line',t),p.click('#say button'))
