@@ -11,7 +11,7 @@ with sync_playwright() as pw:
     b=pw.chromium.launch();c=b.new_context(viewport={'width':380,'height':760},reduced_motion='reduce')
     c.route('**/fonts.g*/**',lambda r:r.abort())
     def tab(url=D):
-        p=c.new_page();p.on('pageerror',lambda e:errs.append(str(e)));p.goto(url);return p
+        p=c.new_page();p.on('pageerror',lambda e:errs.append(str(e)));p.on('console',lambda m:errs.append(m.text) if 'Content Security Policy' in m.text else None);p.goto(url);return p
     def click(p,t):p.locator('#net').get_by_role('button',name=t,exact=True).click()
     def lobby(p):p.click('#new');p.click('[data-m=net]')
     def join(p,n):

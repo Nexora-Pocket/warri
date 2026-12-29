@@ -42,3 +42,12 @@ The database checks whose turn it is and that only one move is added at a time. 
 ## Tests
 
 `npm install`, `pip install playwright`, then `npm test`. This plays 3,000 random games, runs two players through everything, and checks every write and a list of cheats against the security rules.
+
+## Ownership and safety
+
+Copyright 2026 Shawn McLaren. The code is public so GitHub can host it, but no licence is given to copy or reuse it. `vendor/` belongs to Google under its own licence.
+
+- `main` cannot be deleted or force-pushed
+- The page only runs its own scripts and only talks to Firebase and Google Fonts (see the Content-Security-Policy in `index.html`)
+- Found a security problem? Write to info@nexorapocket.com. Please do not post it publicly
+- `noindex` keeps the test version out of search engines. Remove that tag from both pages at launch
